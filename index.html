@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="theme-color" content="#0b2233">
+<title>Agenda Área médica</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<style>
+/* VOICE: tranquila y clínica. IDEA: la agenda del consultorio sobre un paisaje helado.
+   PICTURE: montañas, agua y un diente sobre su pedestal. COLOUR: azul hielo profundo, blanco, ámbar para "Nuevo".
+   TYPE: Poppins ligera para títulos, normal para texto. LAYOUT: una columna de iPhone con barra inferior de vidrio. */
+@font-face{font-family:Poppins;font-weight:300;font-display:swap;src:url(fuentes/poppins-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(fuentes/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fuentes/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fuentes/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(fuentes/poppins-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--tx:#f2f8fb;--mu:#c4d9e3;--os:#0b3b52;--vid:rgba(255,255,255,.11);--bor:rgba(255,255,255,.28);--nv:#ffe3b8;--nvt:#5a3000;--rojo:#ffc2b8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(180deg,#0b2233 0%,#15405a 34%,#2b6784 58%,#18435a 100%) fixed;color:var(--tx);font:15px/1.45 Poppins,-apple-system,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:14px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--bor);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+input::placeholder,textarea::placeholder{color:#a9c3cf}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 4px}
+.paisaje{position:absolute;left:0;top:var(--st);width:100%;height:330px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{padding:calc(var(--st) + 16px) 20px 10px;min-height:calc(var(--st) + 238px);display:flex;flex-direction:column;gap:3px}
+.marca{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.3px}
+.marca span{font-weight:300;opacity:.85}
+.ajus{width:44px;height:44px;border:1px solid var(--bor);background:var(--vid);backdrop-filter:blur(10px);display:grid;place-items:center}
+h1{margin:14px 0 0;font-size:30px;font-weight:300;line-height:1.1}
+h1 b{display:block;font-weight:600}
+.pill{margin-top:12px;align-self:flex-start;display:flex;align-items:center;gap:7px;font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);border-radius:20px;padding:5px 11px}
+.pill i{width:7px;height:7px;border-radius:50%;background:#8ff0b4}.pill.off i{background:#ffd28a}
+main{flex:1;padding:6px 16px calc(var(--sb) + 150px);display:flex;flex-direction:column;gap:12px}
+.vidrio{background:var(--vid);border:1px solid var(--bor);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px}
+.semana{display:flex;align-items:center;gap:6px}
+.dias{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dia{border:1px solid var(--bor);background:rgba(255,255,255,.10);color:var(--tx);padding:7px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:62px}
+.dia small{font-size:11px;font-weight:500}.dia b{font-size:18px;font-weight:600}.dia em{font-style:normal;font-size:9.5px;font-weight:600;min-height:13px}
+.dia.on{background:#fff;color:var(--os);border-color:#fff}
+.dia.hoy b{text-decoration:underline;text-underline-offset:3px}
+.flecha{width:34px;min-height:62px;border:1px solid var(--bor);background:rgba(255,255,255,.06);color:#fff;font-size:20px;padding:0}
+.titdia{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin-top:4px}
+.titdia b{font-size:17px;font-weight:500}.titdia b::first-letter{text-transform:uppercase}
+.titdia span{font-size:12px;color:var(--mu);white-space:nowrap}
+.cita{display:flex;gap:10px;border:0;background:none;padding:0;text-align:left;width:100%}
+.cita .h{width:50px;flex:none;font-weight:300;font-size:16px;padding-top:12px;white-space:nowrap}
+.cita .c{flex:1;padding:11px 13px;display:flex;flex-direction:column;gap:4px}
+.cita.cancelada .c{opacity:.55}
+.nom{font-weight:600;font-size:15px}
+.mot{font-size:13px;color:#cfe1ea}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{font-size:10.5px;font-weight:600;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.chip.nv{background:var(--nv);color:var(--nvt)}.chip.or{background:rgba(255,255,255,.2);color:#fff}
+.chip.Pendiente{background:rgba(140,200,255,.25);color:#dcefff}.chip.Atendida{background:rgba(126,224,163,.25);color:#d4f8e2}.chip.Cancelada{background:rgba(255,255,255,.14);color:#d0dde3}
+.adeudo{font-size:11px;font-weight:600;color:var(--rojo)}
+.vacio{padding:26px 16px;text-align:center;color:#d3e4ec;font-size:14px;border-style:dashed}
+.mes{padding:12px}
+.mescab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mescab b{font-weight:500;font-size:17px}
+.btnc{width:44px;height:44px;border:1px solid var(--bor);background:rgba(255,255,255,.1);color:#fff}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid7 .lt{text-align:center;font-size:11px;color:var(--mu)}
+.cel{height:46px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border-radius:12px}
+.cel.con{background:rgba(255,255,255,.16)}.cel.hoy{border-color:#fff;font-weight:700}.cel.on{background:#fff;color:var(--os)}
+.cel i{font-style:normal;font-size:10px;font-weight:700;color:var(--rojo);min-height:12px}.cel.on i{color:#b0342a}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:4px;border-radius:14px}
+.seg button{border:0;border-radius:10px;padding:10px 0;font-weight:600;font-size:14px;background:transparent;color:#e6f2f7}
+.seg button.on{background:#fff;color:var(--os)}
+.info{font-size:12px;color:#d9e8ef;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 11px}
+.aviso{background:var(--nv);color:var(--nvt);border-radius:14px;padding:11px 13px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.aviso button{align-self:flex-start;border:0;background:#6b3a00;color:#fff;border-radius:10px;padding:9px 13px;font-weight:600;font-size:13px}
+.pac{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--bor);background:rgba(255,255,255,.1);border-radius:14px;padding:9px 11px;width:100%;min-height:52px;color:#fff}
+.pac.on{background:rgba(255,255,255,.26);border-color:#fff}
+.ini{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--os);display:grid;place-items:center;font-weight:700;flex:none}
+.pac .t{flex:1;display:flex;flex-direction:column}.pac .t small{color:var(--mu)}
+.lbl{font-size:12px;color:var(--mu);margin-top:4px}
+.horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hora{border:1px solid var(--bor);background:rgba(255,255,255,.1);color:#fff;height:44px;font-weight:500;font-size:13px;padding:0;border-radius:12px}
+.hora.on{background:#fff;color:var(--os);border-color:#fff}
+.hora:disabled{background:rgba(255,255,255,.03);color:#9fb7c3;text-decoration:line-through;border-color:rgba(255,255,255,.1)}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.b2{height:50px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);font-weight:500;color:#fff}
+.bb{height:50px;border:0;background:#fff;color:var(--os);font-weight:600}
+.bb:disabled{opacity:.6}
+.peligro{border-color:rgba(255,180,168,.5);background:rgba(255,140,120,.12);color:#ffd6cf}
+.volver{align-self:flex-start;border:0;background:none;color:#fff;font-weight:500;padding:6px 0;min-height:44px}
+.det{padding:16px;display:flex;flex-direction:column;gap:10px}
+.dcab{display:flex;align-items:center;gap:12px}
+.dcab .ini{width:50px;height:50px;font-size:20px}
+.dcab b{font-size:18px;font-weight:600;display:block}.dcab small{color:var(--mu)}
+.datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.datos div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 10px}
+.datos small{display:block;font-size:11px;color:var(--mu)}.datos span{font-size:14px;font-weight:500}
+.malo{background:rgba(255,140,120,.18);border:1px solid rgba(255,180,168,.45);color:#ffd6cf;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:500}
+.fila{display:flex;gap:8px}.fila .bb{flex:1}
+.cuad{width:52px;height:52px;flex:none;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);display:grid;place-items:center}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(var(--sb) + 94px);display:flex;gap:6px;z-index:5}
+.fab .bb{height:50px;padding:0 22px;letter-spacing:.4px;font-size:14px;box-shadow:0 10px 24px rgba(4,24,36,.35)}
+.fab .cuad{width:50px;height:50px;backdrop-filter:blur(10px)}
+nav.tabs{position:fixed;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));bottom:calc(var(--sb) + 14px);padding:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;z-index:5;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px}
+nav.tabs button{border:0;border-radius:14px;background:transparent;color:#e6f2f7;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;height:48px}
+nav.tabs button.on{background:#fff;color:var(--os)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 156px);max-width:528px;margin:0 auto;background:rgba(8,30,44,.94);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-size:14px;text-align:center;z-index:20}
+.capa{position:fixed;inset:0;z-index:30;background:rgba(5,20,30,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.hoja{width:100%;max-width:560px;background:#123a50;border:1px solid var(--bor);border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sb) + 22px);display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
+.hoja h2{margin:0;font-weight:500;font-size:20px}
+.hoja p{margin:0;color:var(--mu);font-size:13px}
+.pant{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 20px) 22px calc(var(--sb) + 20px)}
+.pant .caja{width:100%;max-width:400px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.pant h2{margin:0 0 4px;font-weight:300;font-size:28px;line-height:1.1}.pant h2 b{display:block;font-weight:600}
+.err{color:#ffd6cf;font-size:13px;min-height:1.3em}
+.pin{text-align:center;font-size:24px;letter-spacing:10px}
+@media (prefers-reduced-motion:no-preference){.vista{animation:ent .25s ease-out}@keyframes ent{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<svg class="paisaje" viewBox="0 0 390 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<defs>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2ec"/><stop offset="1" stop-color="#3b6a84"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f3f8"/><stop offset="1" stop-color="#2a5770"/></linearGradient>
+<linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9db5"/><stop offset="1" stop-color="#1f4a61" stop-opacity="0"/></linearGradient>
+<radialGradient id="di" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e6f1f6"/><stop offset="1" stop-color="#a9c6d4"/></radialGradient>
+<linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fafc"/><stop offset="1" stop-color="#8fb3c4"/></linearGradient>
+</defs>
+<polygon points="0,150 45,98 85,128 140,52 185,118 220,88 268,132 312,70 352,118 390,92 390,230 0,230" fill="url(#m1)" opacity="0.55"/>
+<polygon points="0,196 38,150 76,176 122,120 168,180 214,150 262,190 304,142 350,184 390,160 390,230 0,230" fill="url(#m2)" opacity="0.8"/>
+<polygon points="122,120 108,140 118,138 128,146 136,132" fill="#fff" opacity="0.7"/><polygon points="304,142 292,158 302,156 312,164 318,152" fill="#fff" opacity="0.7"/>
+<rect x="0" y="222" width="390" height="78" fill="url(#ag)"/>
+<path d="M20 248h120M200 258h150M60 272h90M240 280h110" stroke="#fff" stroke-opacity="0.18" stroke-width="1.5"/>
+<ellipse cx="318" cy="214" rx="50" ry="11" fill="#0b2a3c" opacity="0.35"/><ellipse cx="318" cy="202" rx="48" ry="12" fill="url(#pe)"/><ellipse cx="318" cy="198" rx="44" ry="8" fill="#fff" opacity="0.65"/>
+<g transform="translate(286 118) scale(2.7)"><path d="M7 3C4.5 3 3 5 3 7.5c0 2 1 3.3 1.6 5 .6 1.8.4 4.5 1.4 7 .5 1.2 1.8 1.2 2.2 0 .5-1.5.8-3.5 3.8-3.5s3.3 2 3.8 3.5c.4 1.2 1.7 1.2 2.2 0 1-2.5.8-5.2 1.4-7C20 10.8 21 9.5 21 7.5 21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z" fill="url(#di)"/></g>
+</svg>
+<div class="app">
+<header>
+<div class="marca"><div>Área médica <span>· Guadalupe Hidalgo</span></div><button class="ajus" id="bAjus" aria-label="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<h1><span id="t1">Tu agenda</span><b id="t2">del consultorio</b></h1>
+<div class="pill" id="pill"><i></i><span id="pillT">Conectando…</span></div>
+</header>
+<main id="main"></main>
+</div>
+<div class="fab" id="fab"><button class="bb" data-act="nueva">NUEVA CITA</button><button class="cuad" data-act="nueva" aria-label="Nueva cita"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<nav class="tabs" id="tabs" aria-label="Vistas">
+<button id="tDia" data-act="dia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Día</button>
+<button id="tMes" data-act="mes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>Mes</button>
+</nav>
+<div id="capas"></div>
+<script src="supabase.js"></script>
+<script>
+{
+const CLINICA = "Área médica de Guadalupe Hidalgo", DOCTORA = "Dra. Edna Patricia Lorenzo Gonzalez";
+let SB_URL = "https://vencnsrfydsgzaqdrlic.supabase.co";
+const SB_KEY = "sb_publishable_3TO8yZcPfjVbCEIZrkz1FA_U22HXksE";
+const VAPID = "BK9vqAIrOfUA8BaQukMYlAjk54DKt81dGs9K1MOa_tnhLBtjgnFybvcuFl-hhvabSgakMiL3H0hSVVMMusAqfAU";
+try { const q = new URLSearchParams(location.search).get("sb"); if (q && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q)) SB_URL = q; } catch (e) {}
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "agenda-sesion" } });
+window.SBA = sb;
+
+const DS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], DL = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const HORAS = []; for (let h = 8; h < 20; h++) HORAS.push(String(h).padStart(2, "0") + ":00", String(h).padStart(2, "0") + ":30");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fechaDe = (s) => new Date(s + "T12:00:00");
+const hoy = () => iso(new Date());
+const masDias = (s, n) => { const d = fechaDe(s); d.setDate(d.getDate() + n); return iso(d); };
+const dinero = (n) => "$" + Number(n || 0).toLocaleString("es-MX", { maximumFractionDigits: 2 });
+const digitos = (t) => String(t || "").replace(/\D/g, "");
+const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fechaLarga = (s) => { const d = fechaDe(s); return DL[d.getDay()] + " " + d.getDate() + " de " + MES[d.getMonth()]; };
+
+const S = { vista: "dia", dia: hoy(), sem: hoy(), mesY: new Date().getFullYear(), mesM: new Date().getMonth(), sel: null, citas: [], pacs: [], sesion: null, conectado: false, act: null, mover: null,
+  f: { modo: "nuevo", nombre: "", tel: "", busca: "", pid: null, hora: "", otra: "", motivo: "", nota: "" } };
+try { const c = JSON.parse(localStorage.getItem("agenda-cache") || "null"); if (c) { S.citas = c.citas || []; S.pacs = c.pacs || []; S.act = c.act || null; } } catch (e) {}
+
+function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3200); }
+const pac = (id) => S.pacs.find((p) => p.id === id);
+const activas = (f) => S.citas.filter((c) => c.fecha === f && c.estado !== "Cancelada");
+
+// ---------- datos ----------
+let tCarga = null, canal = null;
+async function cargar() {
+  if (!S.sesion) return;
+  try {
+    const desde = masDias(hoy(), -60);
+    const [c, p] = await Promise.all([
+      sb.from("citas").select("id,paciente_id,nombre,telefono,fecha,hora,motivo,nota,costo,estado,nuevo,ortodoncia").eq("borrada", false).gte("fecha", desde).order("fecha").order("hora"),
+      sb.from("pacientes").select("id,nombre,telefono,adeudo,dias").eq("borrado", false).order("nombre")]);
+    if (c.error) throw c.error; if (p.error) throw p.error;
+    S.citas = c.data; S.pacs = p.data; S.conectado = true; S.act = new Date().toISOString();
+    try { localStorage.setItem("agenda-cache", JSON.stringify({ citas: S.citas, pacs: S.pacs, act: S.act })); } catch (e) {}
+  } catch (e) { S.conectado = false; }
+  pintar();
+}
+const programar = (ms) => { clearTimeout(tCarga); tCarga = setTimeout(cargar, ms || 400); };
+function suscribir() {
+  if (canal) return;
+  canal = sb.channel("agenda-iphone")
+    .on("postgres_changes", { event: "*", schema: "public", table: "citas" }, () => programar())
+    .on("postgres_changes", { event: "*", schema: "public", table: "pacientes" }, () => programar(1500)).subscribe();
+}
+async function escribir(promesa, okMsg) {
+  try { const r = await promesa; if (r.error) throw r.error; if (okMsg) toast(okMsg); await cargar(); return true; }
+  catch (e) { toast(/fetch|network|Failed/i.test(e.message || "") ? "Sin internet: no se pudo guardar. Intenta de nuevo cuando tengas señal." : "No se pudo guardar: " + (e.message || e)); return false; }
+}
+
+// ---------- pintar ----------
+function haceCuanto(t) { if (!t) return ""; const m = Math.floor((Date.now() - new Date(t)) / 60000); return m < 1 ? "hace un momento" : m < 60 ? "hace " + m + " min" : m < 1440 ? "hace " + Math.floor(m / 60) + " h" : "hace " + Math.floor(m / 1440) + " días"; }
+function pintarCab() {
+  const t = { dia: ["Tu agenda", "del consultorio"], mes: ["Tu agenda", "del mes"], nueva: S.mover ? ["Mover la", "cita"] : ["Agendar una", "nueva cita"], detalle: ["Detalle de", "la cita"] }[S.vista];
+  $("t1").textContent = t[0]; $("t2").textContent = t[1];
+  $("pill").classList.toggle("off", !S.conectado);
+  $("pillT").textContent = S.conectado ? "Conectado · " + haceCuanto(S.act) : "Sin internet" + (S.act ? " · datos de " + haceCuanto(S.act) : "");
+  const lista = S.vista === "dia" || S.vista === "mes";
+  $("fab").style.display = lista ? "" : "none";
+  $("tDia").classList.toggle("on", S.vista !== "mes"); $("tMes").classList.toggle("on", S.vista === "mes");
+}
+function semanaHTML(conCuenta) {
+  let h = '<div class="semana"><button class="flecha" data-act="semAnt" aria-label="Semana anterior">‹</button><div class="dias">';
+  for (let i = 0; i < 7; i++) {
+    const f = masDias(S.sem, i), d = fechaDe(f), n = activas(f).length;
+    h += '<button class="dia' + (f === S.dia ? " on" : "") + (f === hoy() ? " hoy" : "") + '" data-act="dia" data-f="' + f + '" aria-label="' + DL[d.getDay()] + " " + d.getDate() + (n ? ", " + n + " citas" : "") + '"><small>' + DS[d.getDay()] + "</small><b>" + d.getDate() + "</b>" + (conCuenta ? "<em>" + (n ? n + (n === 1 ? " cita" : " citas") : "") + "</em>" : "") + "</button>";
+  }
+  return h + '</div><button class="flecha" data-act="semSig" aria-label="Semana siguiente">›</button></div>';
+}
+function vistaDia() {
+  const L = S.citas.filter((c) => c.fecha === S.dia).sort((a, b) => a.hora.localeCompare(b.hora)), act = L.filter((c) => c.estado !== "Cancelada"), pend = act.filter((c) => c.estado === "Pendiente").length;
+  let h = semanaHTML(true) + '<div class="titdia"><b>' + esc(fechaLarga(S.dia)) + (S.dia === hoy() ? " · hoy" : "") + "</b><span>" + (act.length ? act.length + (act.length === 1 ? " cita" : " citas") + " · " + pend + " por atender" : "") + "</span></div>";
+  h += L.map((c) => {
+    const p = c.paciente_id && pac(c.paciente_id), ad = p ? Number(p.adeudo) : 0;
+    return '<button class="cita ' + (c.estado === "Cancelada" ? "cancelada" : "") + '" data-act="ver" data-id="' + esc(c.id) + '"><div class="h">' + esc(c.hora) + '</div><div class="c vidrio"><div class="chips"><span class="nom">' + esc(c.nombre) + "</span>" + (c.nuevo ? '<span class="chip nv">Nuevo</span>' : "") + (c.ortodoncia ? '<span class="chip or">Ortodoncia</span>' : "") + '</div><div class="mot">' + esc(c.motivo || "Consulta") + '</div><div class="chips"><span class="chip ' + esc(c.estado) + '">' + esc(c.estado) + "</span>" + (ad > 0 ? '<span class="adeudo">Adeudo ' + dinero(ad) + "</span>" : "") + "</div></div></button>";
+  }).join("");
+  if (!L.length) h += '<div class="vidrio vacio">Sin citas este día. Toca «Nueva cita» para agendar.</div>';
+  return h;
+}
+function vistaMes() {
+  const ini = new Date(S.mesY, S.mesM, 1), off = (ini.getDay() + 6) % 7, nd = new Date(S.mesY, S.mesM + 1, 0).getDate();
+  let h = '<div class="vidrio mes"><div class="mescab"><button class="btnc" data-act="mesAnt" aria-label="Mes anterior">‹</button><b>' + MES[S.mesM].replace(/^./, (x) => x.toUpperCase()) + " " + S.mesY + '</b><button class="btnc" data-act="mesSig" aria-label="Mes siguiente">›</button></div><div class="grid7">' + ["L", "M", "M", "J", "V", "S", "D"].map((x) => '<span class="lt">' + x + "</span>").join("") + "</div>";
+  h += '<div class="grid7" style="margin-top:4px">';
+  for (let i = 0; i < off; i++) h += "<span></span>";
+  for (let d = 1; d <= nd; d++) {
+    const f = iso(new Date(S.mesY, S.mesM, d)), n = activas(f).length;
+    h += '<button class="cel' + (n ? " con" : "") + (f === hoy() ? " hoy" : "") + (f === S.dia ? " on" : "") + '" data-act="irDia" data-f="' + f + '" aria-label="' + d + " de " + MES[S.mesM] + (n ? ", " + n + " citas" : "") + '"><span>' + d + "</span><i>" + (n || "") + "</i></button>";
+  }
+  return h + '</div><p style="font-size:12px;color:var(--mu);margin:10px 0 0">El número debajo de cada día son las citas agendadas.</p></div>';
+}
+function dupl() {
+  if (S.f.modo !== "nuevo") return null;
+  const t = digitos(S.f.tel), n = norm(S.f.nombre);
+  if (t.length >= 10) { const p = S.pacs.find((x) => digitos(x.telefono).slice(-10) === t.slice(-10)); if (p) return { p, por: "teléfono" }; }
+  if (n.length >= 5) { const p = S.pacs.find((x) => norm(x.nombre) === n); if (p) return { p, por: "nombre" }; }
+  return null;
+}
+function vistaNueva() {
+  const f = S.f, ocup = activas(S.dia).filter((c) => c.id !== S.mover).map((c) => c.hora);
+  let h = "";
+  if (!S.mover) {
+    h += '<div class="seg"><button class="' + (f.modo === "nuevo" ? "on" : "") + '" data-act="modo" data-m="nuevo">Paciente nuevo</button><button class="' + (f.modo === "exp" ? "on" : "") + '" data-act="modo" data-m="exp">Con expediente</button></div>';
+    if (f.modo === "nuevo") {
+      h += '<div><label for="fNom">Nombre</label><input id="fNom" data-campo="nombre" value="' + esc(f.nombre) + '" placeholder="Ej. Ana Sofía Cruz" autocomplete="off"><label for="fTel">Teléfono</label><input id="fTel" data-campo="tel" value="' + esc(f.tel) + '" inputmode="tel" placeholder="10 dígitos" autocomplete="off"></div><div id="dup"></div><div class="info">Solo se agenda la cita. El expediente se abre en la computadora cuando la persona llegue.</div>';
+    } else {
+      const q = norm(f.busca), L = S.pacs.filter((p) => norm(p.nombre).includes(q)).slice(0, 30);
+      h += '<div><label for="fBus">Buscar paciente</label><input id="fBus" data-campo="busca" value="' + esc(f.busca) + '" placeholder="Escribe un nombre" autocomplete="off"></div><div style="display:flex;flex-direction:column;gap:6px" id="lpacs">' + listaPacs(L) + "</div>";
+    }
+  } else {
+    const c = S.citas.find((x) => x.id === S.mover);
+    h += '<div class="info">Moviendo la cita de <b>' + esc(c ? c.nombre : "") + "</b>. Elige el nuevo día y la nueva hora.</div>";
+  }
+  h += '<div class="lbl">Día</div>' + semanaHTML(false);
+  h += '<div class="lbl">Hora <span style="opacity:.8">(las tachadas ya están ocupadas)</span></div><div class="horas">' + HORAS.map((x) => '<button class="hora' + (f.hora === x ? " on" : "") + '" data-act="hora" data-h="' + x + '"' + (ocup.includes(x) ? " disabled" : "") + ">" + x + "</button>").join("") + "</div>";
+  h += '<div><label for="fOtra">¿Otra hora?</label><input id="fOtra" type="time" data-campo="otra" value="' + esc(f.otra) + '"></div>';
+  if (!S.mover) h += '<div><label for="fMot">Motivo</label><input id="fMot" data-campo="motivo" value="' + esc(f.motivo) + '" placeholder="Ej. Dolor de muela, limpieza"><label for="fNot">Nota (opcional)</label><textarea id="fNot" data-campo="nota" rows="2" placeholder="Indicaciones, material…">' + esc(f.nota) + "</textarea></div>";
+  h += '<div class="dos" style="margin-top:6px"><button class="b2" data-act="cancelarForm">Cancelar</button><button class="bb" data-act="agendar" id="bAgendar">' + (S.mover ? "Mover cita" : "Agendar cita") + "</button></div>";
+  return h;
+}
+function listaPacs(L) {
+  return L.map((p) => '<button class="pac' + (S.f.pid === p.id ? " on" : "") + '" data-act="pac" data-id="' + esc(p.id) + '"><span class="ini">' + esc(p.nombre.charAt(0).toUpperCase()) + '</span><span class="t"><b style="font-weight:600;font-size:14px">' + esc(p.nombre) + "</b><small>" + esc(p.telefono || "Sin teléfono") + "</small></span>" + (Number(p.adeudo) > 0 ? '<span class="adeudo">Adeudo ' + dinero(p.adeudo) + "</span>" : "") + "</button>").join("") || '<p style="color:var(--mu);font-size:13px;margin:4px 0">Sin coincidencias.</p>';
+}
+function vistaDetalle() {
+  const c = S.citas.find((x) => x.id === S.sel); if (!c) { S.vista = "dia"; return vistaDia(); }
+  const p = c.paciente_id && pac(c.paciente_id), ad = p ? Number(p.adeudo) : 0;
+  return '<button class="volver" data-act="dia">‹ Volver al día</button><div class="vidrio det"><div class="dcab"><span class="ini">' + esc(c.nombre.charAt(0).toUpperCase()) + "</span><div><b>" + esc(c.nombre) + "</b><small>" + esc(c.telefono || "Sin teléfono") + "</small></div></div>" +
+    '<div class="datos"><div><small>Fecha</small><span>' + esc(fechaLarga(c.fecha)) + "</span></div><div><small>Hora</small><span>" + esc(c.hora) + "</span></div><div><small>Motivo</small><span>" + esc(c.motivo || "Consulta") + "</span></div><div><small>Estado</small><span>" + esc(c.estado) + "</span></div></div>" +
+    (c.nota ? '<div class="info">' + esc(c.nota) + "</div>" : "") + (ad > 0 ? '<div class="malo">Tiene un adeudo de ' + dinero(ad) + "</div>" : "") +
+    (c.nuevo ? '<div class="aviso"><span>Paciente nuevo: todavía no tiene expediente. Cuando llegue, ábrelo desde esta cita en la computadora; el nombre y el teléfono ya van escritos.</span></div>' : "") + "</div>" +
+    '<div class="fila"><button class="bb" data-act="wa" data-t="r">Enviar recordatorio por WhatsApp</button><button class="cuad" data-act="wa" data-t="p" aria-label="Enviar confirmación de la cita por WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div>' +
+    '<div class="dos"><button class="b2" data-act="mover">Mover cita</button><button class="b2" data-act="estado" data-e="' + (c.estado === "Atendida" ? "Pendiente" : "Atendida") + '">' + (c.estado === "Atendida" ? "Marcar pendiente" : "Marcar atendida") + "</button></div>" +
+    (c.estado === "Cancelada" ? '<button class="b2" data-act="estado" data-e="Pendiente">Reactivar cita</button>' : '<button class="b2 peligro" data-act="cancelar">Cancelar cita</button>');
+}
+function pintar(completo) {
+  pintarCab();
+  const v = S.vista;
+  const html = v === "mes" ? vistaMes() : v === "nueva" ? vistaNueva() : v === "detalle" ? vistaDetalle() : vistaDia();
+  const m = $("main"), a = document.activeElement, enfoque = a && a.dataset && a.dataset.campo, pos = enfoque ? [a.selectionStart, a.selectionEnd] : null;
+  if (!completo && m.dataset.vista === v + "|" + (S.mover || "") && v === "nueva") { // no rehacer el formulario mientras se escribe
+    m.querySelector(".horas").outerHTML = '<div class="horas">' + new DOMParser().parseFromString(html, "text/html").querySelector(".horas").innerHTML + "</div>";
+    m.querySelectorAll(".semana").forEach((s) => (s.outerHTML = semanaHTML(false)));
+    const lp = $("lpacs"); if (lp) lp.innerHTML = listaPacs(S.pacs.filter((p) => norm(p.nombre).includes(norm(S.f.busca))).slice(0, 30));
+  } else { m.innerHTML = '<div class="vista" style="display:flex;flex-direction:column;gap:12px">' + html + "</div>"; m.dataset.vista = v + "|" + (S.mover || ""); }
+  if (enfoque && $(a.id) && document.activeElement !== $(a.id)) { $(a.id).focus(); try { $(a.id).setSelectionRange(pos[0], pos[1]); } catch (e) {} }
+  pintarDup();
+}
+function pintarDup() {
+  const el = $("dup"); if (!el) return; const d = dupl();
+  el.innerHTML = d ? '<div class="aviso"><span>Ya existe <b>' + esc(d.p.nombre) + "</b> con ese " + d.por + '. ¿Es la misma persona?</span><button data-act="usarDup" data-id="' + esc(d.p.id) + '">Sí, usar su expediente</button></div>' : "";
+}
+
+// ---------- acciones ----------
+function formVacio() { S.f = { modo: "nuevo", nombre: "", tel: "", busca: "", pid: null, hora: "", otra: "", motivo: "", nota: "" }; }
+function waTexto(c, tipo) {
+  const p = c.paciente_id && pac(c.paciente_id);
+  return ["Hola " + c.nombre + ", " + (tipo === "r" ? "le recordamos su cita en " : "le confirmamos la programación de su cita en ") + CLINICA + ":", "", "*Fecha:* " + fechaLarga(c.fecha) + " de " + fechaDe(c.fecha).getFullYear(), "*Hora:* " + c.hora, "*Tratamiento:* " + (c.motivo || "Consulta"), "*Costo:* " + (Number(c.costo) > 0 ? dinero(c.costo) : "Por confirmar"), "", tipo === "r" ? "¡Lo esperamos!" : "Cualquier duda, con gusto le atendemos.", DOCTORA].join("\n");
+}
+document.addEventListener("input", (e) => {
+  const k = e.target.dataset && e.target.dataset.campo; if (!k) return;
+  S.f[k] = e.target.value;
+  if (k === "otra") { S.f.hora = ""; document.querySelectorAll(".hora.on").forEach((b) => b.classList.remove("on")); }
+  if (k === "busca") { const lp = $("lpacs"); if (lp) lp.innerHTML = listaPacs(S.pacs.filter((p) => norm(p.nombre).includes(norm(S.f.busca))).slice(0, 30)); }
+  if (k === "nombre" || k === "tel") pintarDup();
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, c = S.citas.find((x) => x.id === S.sel);
+  if (a === "dia" && b.dataset.f) { S.dia = b.dataset.f; S.f.hora = ""; return pintar(); }
+  if (a === "dia") { S.vista = "dia"; S.mover = null; return pintar(); }
+  if (a === "mes") { S.vista = "mes"; const d = fechaDe(S.dia); S.mesY = d.getFullYear(); S.mesM = d.getMonth(); return pintar(); }
+  if (a === "irDia") { S.dia = b.dataset.f; S.sem = b.dataset.f; S.vista = "dia"; return pintar(); }
+  if (a === "semAnt" || a === "semSig") { S.sem = masDias(S.sem, a === "semAnt" ? -7 : 7); S.dia = S.sem; S.f.hora = ""; return pintar(); }
+  if (a === "mesAnt") { S.mesM--; if (S.mesM < 0) { S.mesM = 11; S.mesY--; } return pintar(); }
+  if (a === "mesSig") { S.mesM++; if (S.mesM > 11) { S.mesM = 0; S.mesY++; } return pintar(); }
+  if (a === "nueva") { formVacio(); S.mover = null; S.vista = "nueva"; if (S.dia < hoy()) { S.dia = hoy(); S.sem = hoy(); } return pintar(true); }
+  if (a === "modo") { S.f.modo = b.dataset.m; return pintar(true); }
+  if (a === "pac") { S.f.pid = b.dataset.id; document.querySelectorAll(".pac").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (a === "usarDup") { S.f.modo = "exp"; S.f.pid = b.dataset.id; S.f.busca = ""; return pintar(true); }
+  if (a === "hora") { S.f.hora = b.dataset.h; S.f.otra = ""; const o = $("fOtra"); if (o) o.value = ""; document.querySelectorAll(".hora").forEach((x) => x.classList.toggle("on", x === b)); return; }
+  if (a === "cancelarForm") { S.vista = S.mover ? "detalle" : "dia"; S.mover = null; return pintar(); }
+  if (a === "ver") { S.sel = b.dataset.id; S.vista = "detalle"; return pintar(); }
+  if (a === "agendar") {
+    const f = S.f, hora = f.otra || f.hora;
+    if (!hora) return toast("Elige una hora.");
+    if (activas(S.dia).some((x) => x.hora === hora && x.id !== S.mover)) toast("Aviso: ya hay otra cita a las " + hora + ".");
+    b.disabled = true;
+    if (S.mover) {
+      const ok = await escribir(sb.from("citas").update({ fecha: S.dia, hora, origen: "telefono" }).eq("id", S.mover), "Cita movida. También aparece así en la computadora.");
+      b.disabled = false; if (ok) { S.sel = S.mover; S.mover = null; S.vista = "detalle"; pintar(); } return;
+    }
+    let fila;
+    if (f.modo === "exp") {
+      const p = pac(f.pid); if (!p) { b.disabled = false; return toast("Elige un paciente de la lista."); }
+      fila = { paciente_id: p.id, nombre: p.nombre, telefono: p.telefono || "", nuevo: false };
+    } else {
+      if (!f.nombre.trim() || digitos(f.tel).length < 10) { b.disabled = false; return toast("Escribe el nombre y un teléfono de 10 dígitos."); }
+      fila = { paciente_id: null, nombre: f.nombre.trim(), telefono: f.tel.trim(), nuevo: true };
+    }
+    Object.assign(fila, { id: uid(), fecha: S.dia, hora, motivo: f.motivo.trim(), nota: f.nota.trim(), estado: "Pendiente", origen: "telefono" });
+    const ok = await escribir(sb.from("citas").insert(fila), "Cita agendada. Ya aparece en la computadora.");
+    b.disabled = false; if (ok) { S.vista = "dia"; pintar(); } return;
+  }
+  if (a === "wa" && c) {
+    let t = digitos(c.telefono); if (!t) return toast("Esta cita no tiene teléfono.");
+    if (t.length === 10) t = "52" + t;
+    location.href = "https://wa.me/" + t + "?text=" + encodeURIComponent(waTexto(c, b.dataset.t)); return;
+  }
+  if (a === "mover" && c) { S.mover = c.id; S.dia = c.fecha; S.sem = c.fecha; S.f.hora = ""; S.f.otra = ""; S.vista = "nueva"; return pintar(); }
+  if (a === "estado" && c) { await escribir(sb.from("citas").update({ estado: b.dataset.e, origen: "telefono" }).eq("id", c.id), b.dataset.e === "Atendida" ? "Marcada como atendida." : "Cita pendiente otra vez."); return; }
+  if (a === "cancelar" && c) { confirmar("¿Cancelar la cita de " + c.nombre + "?", "Cancelar cita", async () => { if (await escribir(sb.from("citas").update({ estado: "Cancelada", origen: "telefono" }).eq("id", c.id), "Cita cancelada.")) { S.vista = "dia"; pintar(); } }); return; }
+});
+
+// ---------- hojas: confirmar, ajustes, avisos, PIN ----------
+function hoja(html) { $("capas").innerHTML = '<div class="capa" id="capa"><div class="hoja" role="dialog" aria-modal="true">' + html + "</div></div>"; $("capa").addEventListener("click", (e) => { if (e.target.id === "capa" || e.target.closest("[data-cerrar]")) $("capas").innerHTML = ""; }); }
+function confirmar(txt, si, fn) { hoja("<h2>" + esc(txt) + '</h2><div class="dos"><button class="b2" data-cerrar>No</button><button class="bb" id="hSi">' + esc(si) + "</button></div>"); $("hSi").onclick = () => { $("capas").innerHTML = ""; fn(); }; }
+const regSW = async () => { try { return (await navigator.serviceWorker.getRegistration()) || (await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 3000))])); } catch (e) { return null; } };
+const enPantallaInicio = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+async function estadoAvisos() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return enPantallaInicio() ? "no" : "instalar";
+  if (Notification.permission === "denied") return "bloqueado";
+  try { const r = await regSW(); if (!r) return enPantallaInicio() ? "no" : "instalar"; const s = await r.pushManager.getSubscription(); return s ? "activos" : "apagados"; } catch (e) { return "apagados"; }
+}
+async function abrirAjustes() {
+  const ea = await estadoAvisos(), tienePin = !!localStorage.getItem("agenda-pin");
+  const txtAvisos = { instalar: "Para recibir avisos, primero agrega esta app a tu pantalla de inicio (botón Compartir → «Agregar a inicio») y ábrela desde ese ícono.", no: "Este teléfono no permite avisos. Actualiza el iPhone a iOS 16.4 o más reciente.", bloqueado: "Los avisos están bloqueados. Actívalos en Ajustes del iPhone → Notificaciones → Agenda.", activos: "Avisos activados: te llega un aviso 1 hora antes de cada cita pendiente.", apagados: "Recibe un aviso 1 hora antes de cada cita pendiente." }[ea];
+  hoja('<h2>Ajustes</h2><p>' + esc(S.sesion ? "Cuenta: " + S.sesion.user.email : "") + "</p>" +
+    '<div class="info">' + esc(txtAvisos) + "</div>" + (ea === "apagados" ? '<button class="bb" id="hAvisos">Activar avisos</button>' : ea === "activos" ? '<div class="dos"><button class="b2" id="hProbar">Probar aviso</button><button class="b2" id="hApagar">Apagar avisos</button></div>' : "") +
+    '<button class="b2" id="hPin">' + (tienePin ? "Quitar PIN" : "Poner PIN para abrir la app") + "</button>" +
+    '<button class="b2" id="hRec">Actualizar ahora</button><button class="b2 peligro" id="hSalir">Cerrar sesión</button><button class="b2" data-cerrar>Cerrar</button>' +
+    '<p style="font-size:11px;text-align:center">Agenda Área médica · versión 1.1</p>');
+  const h = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  h("hAvisos", activarAvisos);
+  h("hApagar", async () => { const r = await regSW(), s = await r.pushManager.getSubscription(); if (s) { await sb.from("push_subs").delete().eq("endpoint", s.endpoint); await s.unsubscribe(); } toast("Avisos apagados."); $("capas").innerHTML = ""; });
+  h("hProbar", async () => { const r = await regSW(); if (r) r.showNotification("Así se verán tus avisos", { body: "10:30 · Paciente de ejemplo · Limpieza", icon: "icono-192.png", badge: "icono-192.png" }); });
+  h("hPin", () => { if (tienePin) { localStorage.removeItem("agenda-pin"); toast("PIN quitado."); $("capas").innerHTML = ""; } else ponerPin(); });
+  h("hRec", () => { $("capas").innerHTML = ""; cargar(); });
+  h("hSalir", () => confirmar("¿Cerrar sesión en este iPhone?", "Cerrar sesión", async () => { try { const r = await regSW(), s = await r.pushManager.getSubscription(); if (s) { await sb.from("push_subs").delete().eq("endpoint", s.endpoint); await s.unsubscribe(); } } catch (e) {} await sb.auth.signOut(); localStorage.removeItem("agenda-cache"); location.reload(); }));
+}
+$("bAjus").onclick = abrirAjustes;
+function b64(u) { const p = "=".repeat((4 - (u.length % 4)) % 4), s = atob((u + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
+async function activarAvisos() {
+  try {
+    const perm = await Notification.requestPermission(); if (perm !== "granted") return toast("No se dio permiso para avisos.");
+    const r = await regSW();
+    const s = (await r.pushManager.getSubscription()) || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) }));
+    const j = s.toJSON();
+    const res = await sb.from("push_subs").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
+    if (res.error) throw res.error;
+    $("capas").innerHTML = ""; toast("Listo: te avisaré 1 hora antes de cada cita.");
+  } catch (e) { toast("No se pudieron activar los avisos: " + (e.message || e)); }
+}
+async function hash(t) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("agenda:" + t)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+function ponerPin() {
+  hoja('<h2>PIN para abrir la app</h2><p>4 a 8 números. Se pide al abrir la app y después de 5 minutos sin usarla.</p><input id="hP1" class="pin" type="password" inputmode="numeric" maxlength="8" aria-label="PIN nuevo"><input id="hP2" class="pin" type="password" inputmode="numeric" maxlength="8" aria-label="Repite el PIN" placeholder="Repite"><div class="err" id="hPe"></div><div class="dos"><button class="b2" data-cerrar>Cancelar</button><button class="bb" id="hPg">Guardar</button></div>');
+  $("hPg").onclick = async () => { const a = $("hP1").value, b = $("hP2").value; if (!/^\d{4,8}$/.test(a)) return ($("hPe").textContent = "Usa de 4 a 8 números."); if (a !== b) return ($("hPe").textContent = "Los dos PIN no coinciden."); localStorage.setItem("agenda-pin", await hash(a)); $("capas").innerHTML = ""; toast("PIN guardado."); };
+}
+let ocultoDesde = 0;
+function pedirPin() {
+  const h = localStorage.getItem("agenda-pin"); if (!h || $("pinPant")) return;
+  const d = document.createElement("div"); d.className = "pant"; d.id = "pinPant"; d.style.background = "linear-gradient(180deg,#0b2233,#2b6784)";
+  d.innerHTML = '<div class="caja vidrio"><h2>Agenda <b>del consultorio</b></h2><label for="pinI">Escribe tu PIN</label><input id="pinI" class="pin" type="password" inputmode="numeric" maxlength="8"><div class="err" id="pinE"></div><button class="bb" id="pinB">Entrar</button></div>';
+  document.body.appendChild(d);
+  const ir = async () => { if ((await hash($("pinI").value)) === h) d.remove(); else { $("pinE").textContent = "PIN incorrecto."; $("pinI").value = ""; } };
+  $("pinB").onclick = ir; $("pinI").onkeydown = (e) => { if (e.key === "Enter") ir(); };
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) ocultoDesde = Date.now(); else { if (ocultoDesde && Date.now() - ocultoDesde > 5 * 60000) pedirPin(); programar(100); } });
+
+// ---------- inicio de sesión ----------
+function pantallaLogin() {
+  if ($("loginPant")) return;
+  const d = document.createElement("div"); d.className = "pant"; d.id = "loginPant";
+  d.innerHTML = '<form class="caja vidrio" id="lf" novalidate><h2>Tu agenda <b>del consultorio</b></h2><p style="margin:0 0 6px;color:var(--mu);font-size:13px">Entra con la misma cuenta que usas en el programa de la computadora.</p><label for="lE">Correo</label><input id="lE" type="email" autocomplete="username" required><label for="lP">Contraseña</label><input id="lP" type="password" autocomplete="current-password" required><div class="err" id="lErr"></div><button class="bb" id="lIn" type="submit">Entrar</button><button class="b2" id="lUp" type="button" style="margin-top:6px">Crear cuenta (solo la primera vez)</button></form>';
+  document.body.appendChild(d);
+  const msg = (t, ok) => { $("lErr").style.color = ok ? "#d4f8e2" : "#ffd6cf"; $("lErr").textContent = t; };
+  const traduce = (m) => /Invalid login/i.test(m) ? "Correo o contraseña incorrectos." : /not confirmed/i.test(m) ? "Falta confirmar la cuenta: abre el correo que te llegó y pulsa el enlace." : /already/i.test(m) ? "Ya existe una cuenta con ese correo. Usa «Entrar»." : /Signups not allowed|disabled/i.test(m) ? "Ya no se pueden crear cuentas nuevas. Usa «Entrar»." : /at least 6|Password should/i.test(m) ? "La contraseña debe tener al menos 6 caracteres." : /fetch|network|Failed/i.test(m) ? "No hay internet." : m;
+  $("lf").onsubmit = async (e) => { e.preventDefault(); msg("Entrando…", true); const r = await sb.auth.signInWithPassword({ email: $("lE").value.trim(), password: $("lP").value }).catch((x) => ({ error: x })); if (r.error) msg(traduce(r.error.message || String(r.error))); };
+  $("lUp").onclick = async () => { const em = $("lE").value.trim(), pw = $("lP").value; if (!em || pw.length < 6) return msg("Escribe tu correo y una contraseña de al menos 6 caracteres."); msg("Creando cuenta…", true); const r = await sb.auth.signUp({ email: em, password: pw }).catch((x) => ({ error: x })); if (r.error) return msg(traduce(r.error.message || String(r.error))); if (!r.data.session) msg("Cuenta creada. Abre el correo que te llegó, pulsa el enlace de confirmación y después vuelve aquí y pulsa «Entrar».", true); };
+}
+sb.auth.onAuthStateChange((ev, s) => {
+  S.sesion = s;
+  if (s) { const l = $("loginPant"); if (l) l.remove(); suscribir(); programar(50); }
+  else { pantallaLogin(); }
+  pintar();
+});
+window.addEventListener("online", () => programar(100));
+window.addEventListener("offline", () => { S.conectado = false; pintarCab(); });
+setInterval(() => { pintarCab(); if (S.sesion) cargar(); }, 60000);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+pedirPin();
+pintar();
+}
+</script>
+</body>
+</html>
